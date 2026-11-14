@@ -20,6 +20,13 @@ have their own entry points, and the controls speak the site's fourteen language
 npm install mosaicary
 ```
 
+Until the package reaches npm, install it from the [GitHub release](https://github.com/MopicMP/mosaicary-kit/releases/tag/v0.1.0):
+
+```sh
+curl -LO https://github.com/MopicMP/mosaicary-kit/releases/download/v0.1.0/mosaicary-0.1.0.tgz
+npm install ./mosaicary-0.1.0.tgz
+```
+
 The documentation, with live examples, is at [mosaicary.com/kit](https://mosaicary.com/kit). The API
 is described at [mosaicary.com/developers](https://mosaicary.com/developers): open, no key, any origin.
 
