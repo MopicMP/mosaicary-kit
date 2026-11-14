@@ -1,0 +1,115 @@
+{
+  "name": "mosaicary",
+  "version": "0.1.0",
+  "description": "Minecraft skins, Blockbench models and builds from mosaicary.com for launchers and sites: an API client, a ready catalogue, putting a skin on, and Axiom / Litematica / WorldEdit conversion.",
+  "keywords": [
+    "minecraft",
+    "skins",
+    "launcher",
+    "blockbench",
+    "axiom",
+    "litematica",
+    "worldedit",
+    "schematic",
+    "nbt"
+  ],
+  "homepage": "https://mosaicary.com/kit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MopicMP/mosaicary-kit.git"
+  },
+  "bugs": "https://github.com/MopicMP/mosaicary-kit/issues",
+  "license": "MIT",
+  "author": "MopicMP",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./builds": {
+      "types": "./dist/builds/index.d.ts",
+      "default": "./dist/builds/index.js"
+    },
+    "./skin": {
+      "types": "./dist/skin/index.d.ts",
+      "default": "./dist/skin/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog/index.d.ts",
+      "default": "./dist/catalog/index.js"
+    },
+    "./catalog/define": {
+      "types": "./dist/catalog/define.d.ts",
+      "default": "./dist/catalog/define.js"
+    },
+    "./viewer": {
+      "types": "./dist/viewer/index.d.ts",
+      "default": "./dist/viewer/index.js"
+    },
+    "./viewer/define": {
+      "types": "./dist/viewer/define.d.ts",
+      "default": "./dist/viewer/define.js"
+    },
+    "./install": {
+      "types": "./dist/install/blocks.d.ts",
+      "default": "./dist/install/blocks.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "default": "./dist/react/index.js"
+    },
+    "./react/viewer": {
+      "types": "./dist/react/viewer.d.ts",
+      "default": "./dist/react/viewer.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "default": "./dist/vue.js"
+    }
+  },
+  "bin": {
+    "mosaicary-blocks": "dist/install/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "licenses"
+  ],
+  "sideEffects": [
+    "./dist/catalog/define.js",
+    "./dist/viewer/define.js",
+    "./dist/react/index.js",
+    "./dist/react/viewer.js"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "prepublishOnly": "npm run check && npm test && npm run build"
+  },
+  "dependencies": {
+    "@types/three": "~0.186.0",
+    "molangjs": "^1.7.1",
+    "three": "^0.186.1"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
