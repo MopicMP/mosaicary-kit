@@ -1,6 +1,6 @@
 {
   "name": "mosaicary",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Minecraft skins, Blockbench models and builds from mosaicary.com for launchers and sites: an API client, a ready catalogue, putting a skin on, and Axiom / Litematica / WorldEdit conversion.",
   "keywords": [
     "minecraft",

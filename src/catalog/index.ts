@@ -9,30 +9,38 @@
  * ```
  *
  * What a person picks is announced with a `mosaicary-pick` event (`{ kind, item, sheet }`); what
- * to do with it (put a skin on, download a build, open a model) is the host's. Every card names
- * its author linked to its page, and a catalogue carries the link to mosaicary.com: the credit the
- * API asks for (`<mosaicary-credit>` for a catalogue put together from blocks).
+ * to do with it (put a skin on, download a build, open a model) is the host's. The catalogue opens
+ * with the Mosaicary banner, the credit the API asks for (`<mosaicary-banner>`, or
+ * `<mosaicary-credit>` as words, for a catalogue put together from blocks). Its colours and
+ * letters are taken from the page it stands on (./theme.ts); `accent` and `surface` set them.
  *
  * Attributes: `kinds` (`skins`, `models`, `builds`, comma-separated, all three by default),
  * `lang`, `size` (`64` for only the skins Mojang accepts), `origin` (another copy of the site),
- * `catalogue` (the name its blocks share, for a host that adds blocks of its own to it).
+ * `catalogue` (the name its blocks share, for a host that adds blocks of its own to it), `accent`
+ * and `surface` (colours: the host's own accent, and the surface in place of the page's), `from`
+ * (a short name of the host for the banner's link).
  */
 
 import { HUNT, SCOPES, TOKENS } from './style.js';
 import { el } from './card.js';
 import { MosaicaryCard, MosaicaryCards, MosaicaryCredit, MosaicaryFilters, MosaicaryFound, MosaicarySearch, MosaicarySkinPreview, MosaicaryTabs } from './blocks.js';
 import { MosaicaryBuildConverter } from './converter.js';
+import { MosaicaryBanner } from './banner.js';
 import { wordsFor, type CatalogWords } from './words.js';
 import { followLang, langOf, unfollowLang } from './lang.js';
+import { fitToPage, fittedStyle, refit, stopFitting } from './theme.js';
 
 const LAYOUT = `
-:host { display: block; container-type: inline-size; background: var(--mosaicary-canvas, var(--_canvas)); }
-.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.9rem 1rem 0; }
+/* Painted only when the host names a surface: a surface read from the page is the page itself, showing through. */
+:host { display: block; container-type: inline-size; background: var(--mosaicary-canvas, var(--mosaicary-surface, transparent)); }
+/* The inset from the edges: none when the catalogue stands on the page itself (--_flush, ./theme.ts), so it lines up with the page's own column. */
+:host { --_inset: var(--mosaicary-padding, var(--_flush, 1rem)); }
+.banner { display: block; margin: var(--_inset) var(--_inset) 0; height: var(--mosaicary-banner-height, clamp(52px, 9cqw, 112px)); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.9rem var(--_inset) 0; }
 .top mosaicary-search { flex: 1 1 12rem; min-width: 0; max-width: 22rem; margin-left: auto; }
 .open-filters { display: none; }
-.body { display: grid; grid-template-columns: minmax(0, 1fr) var(--mosaicary-sidebar-width, 15.5em); gap: var(--mosaicary-gap, 1em); align-items: start; padding: var(--mosaicary-padding, 1em); }
+.body { display: grid; grid-template-columns: minmax(0, 1fr) var(--mosaicary-sidebar-width, 15.5em); gap: var(--mosaicary-gap, 1em); align-items: start; padding: max(var(--_inset), 0.9rem) var(--_inset) var(--_inset); }
 .side { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain; }
-.foot { padding: 0.4rem 0 0.2rem; text-align: center; }
 @container (max-width: 44rem) {
   .body { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; max-height: none; order: -1; display: none; }
@@ -50,7 +58,7 @@ let made = 0;
 
 /** The whole catalogue: tabs and search above, the cards, the filter panel beside them, the link under them. */
 export class MosaicaryCatalog extends Base {
-  static observedAttributes = ['kinds', 'lang', 'size', 'origin', 'catalogue', 'selected'];
+  static observedAttributes = ['kinds', 'lang', 'size', 'origin', 'catalogue', 'selected', 'accent', 'surface', 'from'];
   #words: Partial<CatalogWords> | null = null;
   get words(): Partial<CatalogWords> | null { return this.#words; }
   set words(value: Partial<CatalogWords> | null) { this.#words = value; if (this.#root) this.#draw(); }
@@ -68,10 +76,12 @@ export class MosaicaryCatalog extends Base {
     if (!this.#root) this.#root = this.attachShadow({ mode: 'open' });
     followLang(this);
     this.#draw();
+    fitToPage(this, this.#root);
   }
 
   disconnectedCallback(): void {
     unfollowLang(this);
+    stopFitting(this);
   }
 
   /** The page's language changed: the blocks inside follow it themselves; only the catalogue's own button is said again. */
@@ -82,6 +92,8 @@ export class MosaicaryCatalog extends Base {
 
   attributeChangedCallback(name: string, _was: string | null, now: string | null): void {
     if (!this.#root) return;
+    // Colours are read again, not drawn again.
+    if (name === 'accent' || name === 'surface') return refit(this);
     // A chosen card is passed on, not drawn again: the catalogue keeps its place.
     if (name === 'selected') {
       const cards = this.#root.querySelector('mosaicary-cards');
@@ -114,12 +126,18 @@ export class MosaicaryCatalog extends Base {
     top.append(pass(el('mosaicary-tabs', '')), pass(el('mosaicary-search', '')), opener);
     side.append(pass(el('mosaicary-filters', '')));
     const main = el('div', 'main');
-    const foot = el('div', 'foot');
-    foot.append(pass(el('mosaicary-credit', '')));
-    main.append(pass(el('mosaicary-cards', '')), foot);
+    main.append(pass(el('mosaicary-cards', '')));
     const body = el('div', 'body');
     body.append(main, side);
-    root.replaceChildren(style, top, body);
+    // The banner leads the catalogue: under the cards it would be scrolled past and never reached.
+    const banner = el('mosaicary-banner', 'banner');
+    for (const attribute of ['lang', 'origin', 'from']) {
+      const value = this.getAttribute(attribute);
+      if (value !== null) banner.setAttribute(attribute, value);
+    }
+    if (this.#words) banner.words = this.#words;
+    const fitted = fittedStyle(this);
+    root.replaceChildren(...(fitted ? [fitted] : []), style, banner, top, body);
   }
 }
 
@@ -133,6 +151,7 @@ export function defineBlocks(): void {
     ['mosaicary-cards', MosaicaryCards],
     ['mosaicary-found', MosaicaryFound],
     ['mosaicary-credit', MosaicaryCredit],
+    ['mosaicary-banner', MosaicaryBanner],
     ['mosaicary-card', MosaicaryCard],
     ['mosaicary-skin-preview', MosaicarySkinPreview],
     ['mosaicary-build-converter', MosaicaryBuildConverter],
@@ -157,6 +176,8 @@ declare global {
 
 export { MosaicaryCard, MosaicaryCards, MosaicaryCredit, MosaicaryFilters, MosaicaryFound, MosaicarySearch, MosaicarySkinPreview, MosaicaryTabs } from './blocks.js';
 export { MosaicaryBuildConverter } from './converter.js';
+export { MosaicaryBanner } from './banner.js';
+export { readPageColours } from './theme.js';
 export { Catalogue, catalogueNamed, CATEGORIES, FORMATS, KINDS, NO_FILTERS, SORTS, narrowed, type CatalogItem, type CatalogKind, type CatalogueOptions, type Filters } from './store.js';
 export type { Picked as PickDetail } from './card.js';
 export type { CatalogueFailure, CatalogueEventMap } from './store.js';

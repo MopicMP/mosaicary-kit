@@ -84,7 +84,8 @@ export const LABELS = {
       "idle": "Standing",
       "walk": "Walking"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Minecraft skins, models and Axiom blueprints"
   },
   "ru": {
     "tabs": {
@@ -170,7 +171,8 @@ export const LABELS = {
       "idle": "Стоит",
       "walk": "Идёт"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Скины, модели и чертежи для Minecraft"
   },
   "zh": {
     "tabs": {
@@ -256,7 +258,8 @@ export const LABELS = {
       "idle": "站立",
       "walk": "行走"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Minecraft 皮肤、模型和 Axiom 蓝图"
   },
   "es": {
     "tabs": {
@@ -342,7 +345,8 @@ export const LABELS = {
       "idle": "De pie",
       "walk": "Caminando"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Skins, modelos y planos de Axiom para Minecraft"
   },
   "pt": {
     "tabs": {
@@ -428,7 +432,8 @@ export const LABELS = {
       "idle": "Parado",
       "walk": "Andando"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Skins, modelos e blueprints do Axiom para Minecraft"
   },
   "de": {
     "tabs": {
@@ -514,7 +519,8 @@ export const LABELS = {
       "idle": "Steht",
       "walk": "Geht"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Minecraft-Skins, Modelle und Axiom-Blueprints"
   },
   "fr": {
     "tabs": {
@@ -600,7 +606,8 @@ export const LABELS = {
       "idle": "Debout",
       "walk": "En marche"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Skins, modèles et plans Axiom pour Minecraft"
   },
   "ja": {
     "tabs": {
@@ -686,7 +693,8 @@ export const LABELS = {
       "idle": "立ち",
       "walk": "歩き"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Minecraft のスキン、モデル、Axiom ブループリント"
   },
   "ko": {
     "tabs": {
@@ -772,7 +780,8 @@ export const LABELS = {
       "idle": "서 있기",
       "walk": "걷기"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Minecraft 스킨, 모델, Axiom 블루프린트"
   },
   "uk": {
     "tabs": {
@@ -858,7 +867,8 @@ export const LABELS = {
       "idle": "Стоїть",
       "walk": "Іде"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Скіни, моделі та креслення для Minecraft"
   },
   "tr": {
     "tabs": {
@@ -944,7 +954,8 @@ export const LABELS = {
       "idle": "Duruyor",
       "walk": "Yürüyor"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Minecraft skinleri, modeller ve Axiom planları"
   },
   "pl": {
     "tabs": {
@@ -1030,7 +1041,8 @@ export const LABELS = {
       "idle": "Stoi",
       "walk": "Idzie"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Skiny, modele i plany Axiom do Minecrafta"
   },
   "it": {
     "tabs": {
@@ -1116,7 +1128,8 @@ export const LABELS = {
       "idle": "In piedi",
       "walk": "Cammina"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Skin, modelli e progetti Axiom per Minecraft"
   },
   "nl": {
     "tabs": {
@@ -1202,6 +1215,7 @@ export const LABELS = {
       "idle": "Staat",
       "walk": "Loopt"
     },
-    "catalogue": "Mosaicary"
+    "catalogue": "Mosaicary",
+    "banner": "Minecraft-skins, modellen en Axiom-blauwdrukken"
   }
 } as const;

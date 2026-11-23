@@ -211,7 +211,7 @@ export interface ClientOptions {
 }
 
 /** This package's own name and version, for the User-Agent it sends outside a browser. */
-export const KIT_AGENT = 'mosaicary-kit/0.1.0 (+https://github.com/MopicMP/mosaicary-kit)';
+export const KIT_AGENT = 'mosaicary-kit/0.2.0 (+https://github.com/MopicMP/mosaicary-kit)';
 
 export interface Client {
   skins: {

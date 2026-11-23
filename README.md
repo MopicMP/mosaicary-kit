@@ -3,8 +3,8 @@
 Building blocks for putting [mosaicary.com](https://mosaicary.com) into a launcher, a mod's web
 panel or a site: Minecraft skins, Blockbench models and builds (Axiom, Litematica, WorldEdit).
 
-- **Catalogue blocks**: tabs, search, filters, cards, a found count, a credit link. Put each where
-  it fits your layout; blocks with the same name work as one catalogue. Or all of them at once.
+- **Catalogue blocks**: tabs, search, filters, cards, a found count, the Mosaicary banner. Put each
+  where it fits your layout; blocks with the same name work as one catalogue. Or all of them at once.
 - **3D viewers**: a skin standing or walking, a build with the game's own blocks, turned by dragging.
 - **Skin tools**: a skin's figure as on the site's cards, which arms it is drawn for, whether the game
   shows it otherwise than drawn (see-through places), putting it on a player through Mojang.
@@ -12,19 +12,21 @@ panel or a site: Minecraft skins, Blockbench models and builds (Axiom, Litematic
   or as a drop-a-file block; an installer for the game's block textures the 3D view needs.
 - **A client** for the open API, typed.
 
-What it looks like: the blocks are mosaicary.com's own, so [the site](https://mosaicary.com) is the
-live example. Every colour is a CSS custom property you can set to fit your own look; React and Vue
-have their own entry points, and the controls speak the site's fourteen languages.
+What it looks like: the shapes are mosaicary.com's own, so [the site](https://mosaicary.com) is the
+live example; the colours and letters are your page's. The blocks read the colour behind them and mix
+theirs from it, light or dark as it is, and take the page's font. One attribute gives them your
+accent. Every colour is still a CSS custom property of its own; React and Vue have their own entry
+points, and the controls speak the site's fourteen languages.
 
 ```sh
 npm install mosaicary
 ```
 
-Until the package reaches npm, install it from the [GitHub release](https://github.com/MopicMP/mosaicary-kit/releases/tag/v0.1.0):
+Until the package reaches npm, install it from the [GitHub release](https://github.com/MopicMP/mosaicary-kit/releases/tag/v0.2.0):
 
 ```sh
-curl -LO https://github.com/MopicMP/mosaicary-kit/releases/download/v0.1.0/mosaicary-0.1.0.tgz
-npm install ./mosaicary-0.1.0.tgz
+curl -LO https://github.com/MopicMP/mosaicary-kit/releases/download/v0.2.0/mosaicary-0.2.0.tgz
+npm install ./mosaicary-0.2.0.tgz
 ```
 
 The documentation, with live examples, is at [mosaicary.com/kit](https://mosaicary.com/kit). The API
@@ -32,25 +34,27 @@ is described at [mosaicary.com/developers](https://mosaicary.com/developers): op
 
 ## Credit, and a link
 
-Wherever a skin, a model or a build is shown, name its author (or, without one, its publisher) and
-link the name to its page; a catalogue of your own made from these links to
-[mosaicary.com](https://mosaicary.com). These are the
-[API's conditions](https://mosaicary.com/developers#credit). The cards do the first by themselves, and
-`<mosaicary-credit>` is the second, ready to place; `creditOf(item)` gives both for your own drawing.
+A catalogue made from these shows, on the same screen as the items, the Mosaicary banner or a link to
+mosaicary.com that is easy to see: not only in settings or an About page. Single cards need no
+credit of their own. These are the [API's conditions](https://mosaicary.com/developers#credit).
+`<mosaicary-catalog>` opens with the banner by itself; for a catalogue put together from blocks,
+place `<mosaicary-banner>` (or `<mosaicary-credit>`, the same link as words). A skin whose licence
+asks for its author to be named is credited as its licence says; `creditOf(item)` gives the name and
+the page for that.
 
 ## The catalogue
 
 ```html
 <script type="module">import 'mosaicary/catalog/define';</script>
 
-<!-- All at once, as the site lays it out -->
-<mosaicary-catalog kinds="skins,builds" size="64"></mosaicary-catalog>
+<!-- All at once, as the site lays it out, in your page's colours with your accent -->
+<mosaicary-catalog kinds="skins,builds" size="64" accent="#f97316"></mosaicary-catalog>
 
-<!-- Or block by block, wherever they fit: these four are one catalogue -->
+<!-- Or block by block, wherever they fit: these are one catalogue -->
+<mosaicary-banner></mosaicary-banner>
 <mosaicary-search></mosaicary-search>
 <mosaicary-filters groups="arms,category" bare></mosaicary-filters>
 <mosaicary-cards></mosaicary-cards>
-<mosaicary-credit></mosaicary-credit>
 ```
 
 | Block | What it is |
@@ -60,7 +64,8 @@ link the name to its page; a catalogue of your own made from these links to
 | `<mosaicary-filters>` | the filter panel; `groups` picks some of `arms`, `format`, `animations`, `category`, `order`, `tags`; `bare` leaves out its head and count |
 | `<mosaicary-cards>` | the cards, the next page asked for by itself as they are scrolled |
 | `<mosaicary-found>` | how many were found |
-| `<mosaicary-credit>` | the link to mosaicary.com |
+| `<mosaicary-banner>` | the Mosaicary banner, laid out anew for any size it is given; a link to the site's skins |
+| `<mosaicary-credit>` | the link to mosaicary.com, as words |
 | `<mosaicary-card>` | one card for an item you have: `card.item = skin` |
 | `<mosaicary-skin-preview>` | a skin's figure as on the site's cards: `src` and `arms`, or `preview.skin = skin` |
 | `<mosaicary-build-converter>` | a build into the format a player builds with: a file dropped or chosen, or `converter.build = build` |
@@ -98,22 +103,37 @@ All visual variables inherit from any parent, including through the complete cat
 nested blocks. Set them on a wrapper, or override one component. Labels are supplied through
 `element.words`; the complete catalogue passes them to its child blocks.
 
-### Light and dark
+### Your page's colours
 
-The elements are dark unless told otherwise. One variable on any parent switches all of them:
+Put in a page, the blocks read the colour behind them and mix all of theirs from it: cards a step
+from that surface, borders a little further, quiet text halfway to the ink, light or dark as the
+surface is. The complete catalogue leaves its own background unpainted, so the page shows through,
+and lines up with the page's column. They read it again when the page changes its theme. The
+letters are the page's own (`--mosaicary-font-family` to set others).
+
+Two attributes cover most sites:
+
+```html
+<mosaicary-catalog accent="#f97316"></mosaicary-catalog>                    <!-- your accent -->
+<mosaicary-catalog accent="#f97316" surface="#111217"></mosaicary-catalog>  <!-- and a surface of its own -->
+```
+
+The same as variables, on any parent:
 
 ```css
-.my-mosaicary { --mosaicary-color-scheme: light; }       /* light */
+.my-mosaicary { --mosaicary-accent: #f97316; --mosaicary-surface: #111217; --mosaicary-radius: 12px; }
+.my-mosaicary { --mosaicary-color-scheme: light; }       /* light, whatever is behind */
 .my-mosaicary { --mosaicary-color-scheme: light dark; }  /* as the visitor's system is */
 ```
 
-Each colour below still wins over both palettes where you set it. Browsers without CSS
-`light-dark()` (before 2024) show the dark palette.
+Each colour below still wins over the mixed one where you set it. Browsers without CSS
+`light-dark()` (before 2024) show the site's dark palette.
 
 | Variable | Used for |
 | -------- | -------- |
-| `--mosaicary-accent` | links, chosen buttons, focus |
-| `--mosaicary-canvas` | behind the complete catalogue |
+| `--mosaicary-accent` | names on cards, chosen buttons, focus |
+| `--mosaicary-surface` | what every other colour is mixed from; the page's colour when left out |
+| `--mosaicary-canvas` | behind the complete catalogue; unpainted when left out |
 | `--mosaicary-panel` | the filter panel |
 | `--mosaicary-tile`, `--mosaicary-tile-hot`, `--mosaicary-tile-on` | cards and buttons: at rest, under the pointer, chosen |
 | `--mosaicary-text`, `--mosaicary-dim` | text, quieter text |
@@ -159,7 +179,28 @@ mosaicary-build-converter::part(drop) { padding: 2rem; }
 The tags filter is a searchable multiple selection (at most ten), with any/all matching.
 Skin suggestions come from the tags API; model and build suggestions accumulate from loaded
 items, without fetching the complete catalogue. Selected tags remain available after filtering.
-Resource attribution and the link to Mosaicary remain required by the API conditions.
+
+### The banner
+
+`<mosaicary-banner>` is the picture of the Mosaicary channel: a wall of skin faces with the site's
+head, its name, what it is and its address. It is laid out anew for whatever room it is given, from
+the whole picture down to a single row, the name alone or the head alone; nothing is cut off. It is
+one link, to the skins of mosaicary.com in the reader's language.
+
+```html
+<mosaicary-banner></mosaicary-banner>                                      <!-- 8:1 of its width -->
+<mosaicary-banner style="height: 90px"></mosaicary-banner>                 <!-- a strip as wide as the room -->
+<mosaicary-banner style="width: 300px; height: 250px"></mosaicary-banner>  <!-- any box -->
+<mosaicary-banner from="my-launcher"></mosaicary-banner>                    <!-- adds ?from=my-launcher to the link -->
+```
+
+A launcher sends no referrer, so `from` is how its visitors are told apart from everyone else's.
+It is light or dark as the page behind it, like the blocks. `--mosaicary-banner-ratio` sets the
+shape when no height is given; `--mosaicary-banner-ground`, `-name`, `-line` and `-address` set its
+colours; `wall`, `content`, `icon`, `name`, `line` and `address` are its parts. In the complete
+catalogue it stands above the cards, `--mosaicary-banner-height` high. The faces and the head are
+files of mosaicary.com (`/brand/`), not of this package: the faces are skins found on players, and
+the head is the site's mark.
 
 ## The 3D viewers
 

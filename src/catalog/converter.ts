@@ -15,6 +15,7 @@ import { createClient, type Build } from '../index.js';
 import { el } from './card.js';
 import { icon } from './icons.js';
 import { TOKENS } from './style.js';
+import { fitToPage, stopFitting } from './theme.js';
 import { wordsFor, type CatalogWords } from './words.js';
 import { followLang, langOf, unfollowLang } from './lang.js';
 
@@ -73,11 +74,13 @@ export class MosaicaryBuildConverter extends Base {
       this.#root.append(style, document.createElement('div'));
     }
     followLang(this);
+    fitToPage(this, this.#root);
     this.#draw();
   }
 
   disconnectedCallback(): void {
     unfollowLang(this);
+    stopFitting(this);
   }
 
   /** The page's language changed and this converter has no `lang` of its own (./lang.ts). */

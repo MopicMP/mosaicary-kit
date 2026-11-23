@@ -133,19 +133,15 @@ export function cardOf(item: CatalogItem, kind: CatalogKind, words: CatalogWords
   });
 
   // The head: a skin under whoever drew it (or the player it was found on) with its name beneath,
-  // a model or a build under its own name with its author beneath. The name links to the item's
-  // page on the site: the credit the API asks for.
+  // a model or a build under its own name with its author beneath. Plain words, not a link: the
+  // whole card is what is picked, and the credit the API asks for is the catalogue's banner.
   const skin = 'png' in item ? (item as Skin) : null;
   const credited = item.author?.name ?? item.publisher.name;
   const heading = skin ? (skin.found ? (skin.wearer ?? skin.name) : credited) : item.name;
   const said = skin ? (heading !== item.name ? item.name : '') : words.by(credited);
   const top = el('header', 'card-top');
-  const name = el('a', 'card-name', heading);
-  name.href = item.page;
-  name.target = '_blank';
-  name.rel = 'noopener';
+  const name = el('span', 'card-name', heading);
   name.title = heading;
-  name.addEventListener('click', (event) => event.stopPropagation());
   top.append(name);
   if (said) top.append(el('span', 'card-said', said));
 

@@ -71,6 +71,8 @@ export interface CatalogWords {
   clipNames: Record<string, string>;
   /** The link to mosaicary.com under every catalogue. */
   catalogue: string;
+  /** What mosaicary.com is, under its name on the banner (./banner.ts). */
+  banner: string;
 }
 
 const formats = { axiom_blueprint: 'Axiom', litematica: 'Litematica', sponge_schematic: 'WorldEdit' };

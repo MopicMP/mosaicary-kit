@@ -22,6 +22,7 @@ import { el } from '../catalog/card.js';
 import { icon } from '../catalog/icons.js';
 import { sheetOf } from '../catalog/sheets.js';
 import { FIGURE, TOKENS } from '../catalog/style.js';
+import { fitToPage, stopFitting } from '../catalog/theme.js';
 import { wordsFor, type CatalogWords } from '../catalog/words.js';
 import { followLang, langOf, unfollowLang } from '../catalog/lang.js';
 import { encodePng } from '../skin/png.js';
@@ -108,11 +109,13 @@ export class MosaicarySkin extends Base {
       this.#root.append(style, el('div', 'frame'));
     }
     followLang(this);
+    fitToPage(this, this.#root);
     void this.#load();
   }
 
   disconnectedCallback(): void {
     unfollowLang(this);
+    stopFitting(this);
     this.#drop();
   }
 

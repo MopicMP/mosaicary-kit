@@ -27,6 +27,7 @@ import { CARDS, CREDIT, FIGURE, HUNT, PANEL, SCOPES, TAG_PICKER, TOKENS } from '
 import { CATEGORIES, FORMATS, KINDS, SORTS, TAGS_MOST, catalogueNamed, narrowed, type CatalogItem, type CatalogKind, type Catalogue, type CatalogueFailure } from './store.js';
 import { wordsFor, type CatalogWords } from './words.js';
 import { followLang, langOf, unfollowLang } from './lang.js';
+import { fitToPage, refit, stopFitting } from './theme.js';
 
 /** The element's base where there is a DOM; a stand-in where there is none, so that importing this on a server does not throw. */
 const Base = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
@@ -47,9 +48,11 @@ abstract class Drawn extends Base {
   }
   connectedCallback(): void {
     followLang(this);
+    fitToPage(this, this.shadow());
   }
   disconnectedCallback(): void {
     unfollowLang(this);
+    stopFitting(this);
   }
   protected root: ShadowRoot | null = null;
   protected abstract css: string;
@@ -80,7 +83,7 @@ abstract class Drawn extends Base {
 
 /** A block of a catalogue: joins the catalogue its `catalogue` attribute names, and draws again when it changes. */
 abstract class Joined extends Drawn {
-  static observedAttributes = ['catalogue', 'lang', 'origin', 'kinds', 'size'];
+  static observedAttributes = ['catalogue', 'lang', 'origin', 'kinds', 'size', 'accent', 'surface'];
   protected shelf: Catalogue | null = null;
   /** Which of the catalogue's events this block draws itself again on. */
   protected abstract listens: string[];
@@ -97,8 +100,9 @@ abstract class Joined extends Drawn {
     this.#leave();
   }
 
-  attributeChangedCallback(_name?: string): void {
+  attributeChangedCallback(name?: string): void {
     if (!this.isConnected || !this.root) return;
+    if (name === 'accent' || name === 'surface') return refit(this);
     this.#leave();
     this.#join();
   }
@@ -144,6 +148,8 @@ export class MosaicaryTabs extends Joined {
 
   protected draw(): void {
     const shelf = this.shelf!;
+    // One kind is nothing to choose between: no lone tab.
+    if (shelf.kinds.length < 2) return this.body.replaceChildren();
     const words = this.say();
     const scopes = el('div', 'scopes');
     scopes.setAttribute('role', 'group');

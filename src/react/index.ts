@@ -17,7 +17,7 @@
 import '../catalog/define.js';
 import type { BbModel, Build, Skin } from '../index.js';
 import type { Picked } from '../catalog/card.js';
-import type { MosaicaryBuildConverter as ConverterElement, MosaicaryCard as CardElement, MosaicaryCards as CardsElement, MosaicaryCatalog as CatalogElement, MosaicaryCredit as CreditElement, MosaicaryFilters as FiltersElement, MosaicaryFound as FoundElement, MosaicarySearch as SearchElement, MosaicarySkinPreview as SkinPreviewElement, MosaicaryTabs as TabsElement } from '../catalog/index.js';
+import type { MosaicaryBanner as BannerElement, MosaicaryBuildConverter as ConverterElement, MosaicaryCard as CardElement, MosaicaryCards as CardsElement, MosaicaryCatalog as CatalogElement, MosaicaryCredit as CreditElement, MosaicaryFilters as FiltersElement, MosaicaryFound as FoundElement, MosaicarySearch as SearchElement, MosaicarySkinPreview as SkinPreviewElement, MosaicaryTabs as TabsElement } from '../catalog/index.js';
 import type { CatalogueFailure } from '../catalog/store.js';
 import type { CatalogWords } from '../catalog/words.js';
 import type { ConvertDetail, ReadDetail } from '../events.js';
@@ -72,6 +72,12 @@ export const MosaicaryFilters = wrap<FiltersElement, Joins & {
 export const MosaicaryCards = wrap<CardsElement, Joins & Picks & Fails & Chooses>('mosaicary-cards', CATALOGUE, 'MosaicaryCards');
 export const MosaicaryFound = wrap<FoundElement, Joins>('mosaicary-found', SPEAKS, 'MosaicaryFound');
 export const MosaicaryCredit = wrap<CreditElement, Speaks>('mosaicary-credit', SPEAKS, 'MosaicaryCredit');
+export const MosaicaryBanner = wrap<BannerElement, Speaks & {
+  /** Another copy of the site. */
+  origin?: string;
+  /** A short name of the host, added to the link as `?from=`. */
+  from?: string;
+}>('mosaicary-banner', SPEAKS, 'MosaicaryBanner');
 export const MosaicaryCard = wrap<CardElement, Speaks & Picks & {
   /** A skin, a model or a build from the API. */
   item?: Skin | BbModel | Build | null;

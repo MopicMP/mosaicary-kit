@@ -9,28 +9,33 @@ export const BACKDROP = '#2c3644';
 
 export const TOKENS = `
 /*
- * The default colours, light and dark: the dark ones unless --mosaicary-color-scheme says light, or
- * "light dark" to follow the system. A --mosaicary-* colour set by the host wins over both. Where
- * light-dark() is not understood, the dark ones.
+ * The colours, mixed from two: the surface the blocks stand on and the ink drawn over it. The
+ * surface is the host's --mosaicary-surface, else the colour read from behind the block on its page
+ * (--_page, ./theme.ts), else the site's own canvas. Light or dark is --mosaicary-color-scheme, else
+ * what that surface is (--_scheme). A --mosaicary-* colour set by the host wins over its mixed one.
+ * Where light-dark() is not understood, the site's dark colours.
  */
 :host {
   --_accent: light-dark(#176da4, #4fc3f7);
-  --_canvas: light-dark(#eef2f6, #101318);
-  --_panel: light-dark(#f5f7fa, #161a20);
-  --_tile: light-dark(#ffffff, #1b2028);
-  --_tile-hot: light-dark(#eef3f8, #232a34);
+  --_surface: var(--mosaicary-surface, var(--_page, light-dark(#eef2f6, #101318)));
+  --_ink: light-dark(#18202b, #eceff1);
+  --_canvas: var(--_surface);
+  --_panel: color-mix(in oklab, var(--_surface), var(--_ink) 3%);
+  --_tile: color-mix(in oklab, var(--_surface), var(--_ink) 6%);
+  --_tile-hot: color-mix(in oklab, var(--_surface), var(--_ink) 10%);
   /* Chosen buttons: the accent faintly over a tile, so a host's accent colours them too. */
   --_tile-on: color-mix(in oklab, var(--mosaicary-accent, var(--_accent)) 16%, var(--mosaicary-tile, var(--_tile)));
-  --_text: light-dark(#202937, #eceff1);
-  --_dim: light-dark(#5b6878, #8a99a6);
-  --_edge: light-dark(#bac6d3, #2c333d);
-  --_edge-hover: light-dark(#9aa9b9, #3a4450);
+  --_text: var(--_ink);
+  --_dim: color-mix(in oklab, var(--_ink) 60%, var(--_surface));
+  --_edge: color-mix(in oklab, var(--_surface), var(--_ink) 14%);
+  --_edge-hover: color-mix(in oklab, var(--_surface), var(--_ink) 24%);
   --_overlay: light-dark(#00000033, #00000055);
-  --_tooltip: light-dark(#ffffff, #0c0f13);
+  --_tooltip: light-dark(#ffffff, color-mix(in oklab, var(--_surface), black 35%));
   --_caution: light-dark(#b26a00, #ffb74d);
   --_good: light-dark(#2e7d32, #81c784);
   --_warn: light-dark(#c62828, #e57373);
-  --_backdrop: light-dark(#d9e2ec, #2c3644);
+  /* Behind a figure: the surface a step towards the ink, lighter in the middle (FIGURE). */
+  --_backdrop: color-mix(in oklab, var(--_surface), var(--_ink) 13%);
 }
 @supports not (color: light-dark(#000, #fff)) {
   :host {
@@ -54,10 +59,11 @@ export const TOKENS = `
 }
 :host {
   color: var(--mosaicary-text, var(--_text));
-  font-family: var(--mosaicary-font-family, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif);
+  /* The page's own letters. */
+  font-family: var(--mosaicary-font-family, inherit);
   font-size: var(--mosaicary-font-size, 16px);
   line-height: var(--mosaicary-line-height, 1.4);
-  color-scheme: var(--mosaicary-color-scheme, dark);
+  color-scheme: var(--mosaicary-color-scheme, var(--_scheme, dark));
 }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; cursor: pointer; border: 1px solid transparent; background: none; border-radius: var(--mosaicary-radius, 6px); }
@@ -125,7 +131,6 @@ export const CARDS = `
   padding: 0.4rem 0.6rem 0.35rem; border-bottom: 1px solid var(--mosaicary-edge, var(--_edge)); background: var(--mosaicary-panel, var(--_panel));
 }
 .card-name { display: block; color: var(--mosaicary-accent, var(--_accent)); font-size: 0.92em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
-.card-name:hover { text-decoration: underline; }
 .card-said { font-size: 0.72em; color: var(--mosaicary-dim, var(--_dim)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-get {
   position: absolute; right: 0.4rem; bottom: 0.4rem; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px;
