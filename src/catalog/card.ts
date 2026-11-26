@@ -166,7 +166,7 @@ export function cardOf(item: CatalogItem, kind: CatalogKind, words: CatalogWords
   const get = el('a', 'card-get');
   get.href = fileOf(item);
   get.target = '_blank';
-  get.rel = 'noopener';
+  get.rel = 'noopener nofollow';
   get.title = words.download;
   get.setAttribute('aria-label', words.download);
   get.innerHTML = icon('download', 14);

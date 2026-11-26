@@ -226,7 +226,9 @@ export class MosaicaryCredit extends Drawn {
     const link = el('a', 'credit', this.say().catalogue);
     link.href = SITE;
     link.target = '_blank';
-    link.rel = 'noopener';
+    // Not followed: a link every partner's page carries is the kind search engines count as
+    // spread by a widget, and the credit is there for the reader, not for a ranking.
+    link.rel = 'noopener nofollow';
     this.body.replaceChildren(link);
   }
 

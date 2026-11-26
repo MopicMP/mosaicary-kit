@@ -295,7 +295,8 @@ export class MosaicaryBanner extends Base {
     };
     const link = make('a', 'banner');
     link.target = '_blank';
-    link.rel = 'noopener';
+    // Not followed, as the credit of the blocks is not (blocks.ts).
+    link.rel = 'noopener nofollow';
     const canvas = make('canvas', 'wall');
     canvas.setAttribute('aria-hidden', 'true');
     const veil = make('span', 'veil');
