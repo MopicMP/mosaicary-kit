@@ -40,7 +40,7 @@ describe('asking', () => {
     const said = asked[0]!.url;
     expect(said.origin + said.pathname).toBe('https://mosaicary.com/api/skins');
     expect(Object.fromEntries(said.searchParams)).toEqual({ q: 'blue hoodie', arms: 'slim', size: '64', tag: 'hoodie,blue', tags: 'all', eyes: '1', page: '2', per: '10' });
-    expect(page).toEqual({ items: [], page: 2, per: 10, total: 0, pages: 0 });
+    expect(page).toEqual({ items: [], page: 2, per: 10, total: 0, pages: 0, next: null });
   });
 
   it('leaves out what was not asked, and reads each kind from its own field', async () => {
@@ -102,6 +102,17 @@ describe('files and credit', () => {
   it('credits the author, or without one the publisher, linked to the item’s page', () => {
     expect(creditOf(skin)).toEqual({ name: 'MopicMP', href: skin.page });
     expect(creditOf({ ...skin, author: { name: 'Someone', url: null } })).toEqual({ name: 'Someone', href: skin.page });
+  });
+
+  it('names the player a found skin was seen on, never the site’s own account', () => {
+    const found = { ...skin, found: true, wearer: 'SpacedSix', publisher: { name: 'Mosaicary Skins', page: 'https://mosaicary.com/u/MosaicarySkn' } } as Skin;
+    expect(creditOf(found)).toEqual({ name: 'SpacedSix', href: skin.page });
+    expect(creditOf({ ...found, wearer: null })).toBeNull();
+  });
+
+  it('takes the name the site gives in `by` when there is one', () => {
+    expect(creditOf({ ...skin, by: 'Painter' })).toEqual({ name: 'Painter', href: skin.page });
+    expect(creditOf({ ...skin, found: true, by: null })).toBeNull();
   });
 });
 

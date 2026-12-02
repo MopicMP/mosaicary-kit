@@ -6,10 +6,10 @@
  * over it: the same parameters, the same fields, typed. Nothing is cached here; the API's own
  * answers say how long they may be kept, and a browser or a webview keeps them by itself.
  *
- * Credit is a condition of the API: wherever a skin, a model or a build is shown, its author
- * (or, without one, its publisher) is named and linked to its page (`creditOf`), and a
- * catalogue of your own made from them links to mosaicary.com (`SITE`). The ready catalogue
- * in `mosaicary/catalog` does both by itself.
+ * Credit is a condition of the API: a catalogue of your own made from these shows the Mosaicary
+ * banner (`<mosaicary-banner>`) or one link to mosaicary.com (`SITE`) once on its screen, not a
+ * credit on every card. The one name a card may carry is the item's (`creditOf`), and a licence
+ * that asks for its author names them. The ready catalogue in `mosaicary/catalog` does all of it.
  */
 
 /** The site, and the API's base address. */
@@ -53,6 +53,18 @@ export type Arms = 'classic' | 'slim';
 
 /** A skin, as https://mosaicary.com/developers describes every field. */
 export interface Skin extends Item {
+  /**
+   * The one name a card may carry under `name`: whoever drew the skin, or for a found skin the
+   * player it was seen on; `null` when all those players asked to be hidden. Never the site's
+   * own account. Older answers kept at the edge may lack it, so `creditOf` works it out then.
+   */
+  by?: string | null;
+  /**
+   * The picture to show for the skin in a list or on a card: today the same address as `render`.
+   * Older answers kept at the edge may lack it for a minute after the site starts sending it, so
+   * `pictureOf` falls back to `render`.
+   */
+  picture?: string;
   /** Mojang's `variant`: `classic` (4-pixel arms) or `slim` (3-pixel arms). */
   arms: Arms;
   width: number;
@@ -126,6 +138,8 @@ export interface Page<T> {
   per: number;
   total: number;
   pages: number;
+  /** The whole address of the next page of the same question, or `null` on the last page. */
+  next: string | null;
 }
 
 // ------------------------------------------------------------------ what can be asked
@@ -211,7 +225,7 @@ export interface ClientOptions {
 }
 
 /** This package's own name and version, for the User-Agent it sends outside a browser. */
-export const KIT_AGENT = 'mosaicary-kit/0.2.0 (+https://github.com/MopicMP/mosaicary-kit)';
+export const KIT_AGENT = 'mosaicary-kit/0.3.0 (+https://github.com/MopicMP/mosaicary-kit)';
 
 export interface Client {
   skins: {
@@ -282,7 +296,15 @@ export function createClient(options: ClientOptions = {}): Client {
 
   async function pageOf<T>(path: string, field: string, query: object): Promise<Page<T>> {
     const said = await json<Record<string, unknown> & Omit<Page<T>, 'items'>>(`${path}${queryOf(query)}`);
-    return { items: (said[field] as T[]) ?? [], page: said.page, per: said.per, total: said.total, pages: said.pages };
+    return {
+      items: (said[field] as T[]) ?? [],
+      page: said.page,
+      per: said.per,
+      total: said.total,
+      pages: said.pages,
+      // Worked out where the site does not send it yet (an answer kept from before it did).
+      next: said.next !== undefined ? said.next : said.page < said.pages ? `${origin}${path}${queryOf({ ...query, page: said.page + 1 })}` : null,
+    };
   }
 
   const one = (path: string, id: string) => {
@@ -311,6 +333,11 @@ export function createClient(options: ClientOptions = {}): Client {
   };
 }
 
+/** The picture to show for a skin in a list or on a card: `picture`, or `render` in an answer from before it. */
+export function pictureOf(skin: Skin): string {
+  return skin.picture ?? skin.render;
+}
+
 /** The address of an item's file; with `view`, one the site does not count as a download. */
 export function fileOf(item: Skin | BbModel | Build, { view = false }: { view?: boolean } = {}): string {
   const address = 'png' in item ? item.png : item.file;
@@ -319,10 +346,14 @@ export function fileOf(item: Skin | BbModel | Build, { view = false }: { view?: 
 }
 
 /**
- * Who to name under an item and where the name links: its author when the publisher credited
- * one, otherwise its publisher, linked to the item's page on the site. This is the credit the
- * API asks for wherever an item is shown.
+ * The one name to show under an item and where it links (its page on the site): its author when
+ * the publisher credited one, otherwise its publisher; for a skin found on a player, that player,
+ * since its publisher is the site's own account. `null` when there is nobody to name. Mosaicary
+ * itself is credited once per catalogue, with the banner or one link, not on each card.
  */
-export function creditOf(item: Skin | BbModel | Build): { name: string; href: string } {
-  return { name: item.author?.name ?? item.publisher.name, href: item.page };
+export function creditOf(item: Skin | BbModel | Build): { name: string; href: string } | null {
+  const skin = 'png' in item ? item : null;
+  const name =
+    skin && skin.by !== undefined ? skin.by : skin?.found ? skin.wearer : (item.author?.name ?? item.publisher.name);
+  return name ? { name, href: item.page } : null;
 }

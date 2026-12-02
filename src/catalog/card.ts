@@ -3,7 +3,7 @@
  * block, the single card and the skin preview are made of.
  */
 
-import { fileOf, type BbModel, type Build, type Skin } from '../index.js';
+import { fileOf, type BbModel, type Build, type Skin, pictureOf } from '../index.js';
 import { paintSkin, type Arms, type SkinSheet } from '../skin/index.js';
 import { icon, type IconName } from './icons.js';
 import { sheetOf } from './sheets.js';
@@ -150,7 +150,7 @@ export function cardOf(item: CatalogItem, kind: CatalogKind, words: CatalogWords
   figure.append(marks);
   if (skin) {
     if (skin.hd) marks.append(markOf('', 'maximize-2', words.hd));
-    skinFigure(figure, marks, fileOf(skin, { view: true }), skin.arms, words, { fallback: skin.render, onRead: (read) => (sheet = read) });
+    skinFigure(figure, marks, fileOf(skin, { view: true }), skin.arms, words, { fallback: pictureOf(skin), onRead: (read) => (sheet = read) });
   } else {
     if ('animations' in item && item.animations > 0) marks.append(markOf('done', 'clapperboard', words.clips(item.animations)));
     if (item.preview) {

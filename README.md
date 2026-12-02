@@ -22,11 +22,11 @@ points, and the controls speak the site's fourteen languages.
 npm install mosaicary
 ```
 
-Until the package reaches npm, install it from the [GitHub release](https://github.com/MopicMP/mosaicary-kit/releases/tag/v0.2.0):
+Until the package reaches npm, install it from the [GitHub release](https://github.com/MopicMP/mosaicary-kit/releases/tag/v0.3.0):
 
 ```sh
-curl -LO https://github.com/MopicMP/mosaicary-kit/releases/download/v0.2.0/mosaicary-0.2.0.tgz
-npm install ./mosaicary-0.2.0.tgz
+curl -LO https://github.com/MopicMP/mosaicary-kit/releases/download/v0.3.0/mosaicary-0.3.0.tgz
+npm install ./mosaicary-0.3.0.tgz
 ```
 
 The documentation, with live examples, is at [mosaicary.com/kit](https://mosaicary.com/kit). The API
@@ -40,7 +40,8 @@ credit of their own. These are the [API's conditions](https://mosaicary.com/deve
 `<mosaicary-catalog>` opens with the banner by itself; for a catalogue put together from blocks,
 place `<mosaicary-banner>` (or `<mosaicary-credit>`, the same link as words). A skin whose licence
 asks for its author to be named is credited as its licence says; `creditOf(item)` gives the name and
-the page for that.
+the page for that (for a skin found on a player, that player, never the site's own account; `null`
+when there is nobody to name).
 
 ## The catalogue
 
